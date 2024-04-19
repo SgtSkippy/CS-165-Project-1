@@ -1,5 +1,4 @@
 def merge_sort(nums: list[int]):
-    print(nums)
     n = len(nums)
     if n > 1:
 
