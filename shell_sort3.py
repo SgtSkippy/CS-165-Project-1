@@ -18,9 +18,7 @@ def shell_sort3(nums: list[int]):
             if next_num == 3 * gaps[e3]:
                 e3 += 1
     
-    print(gaps)
     for gap in reversed(gaps):
-        print(gap)
         # Insertion Sort with gaps
         for i in range(gap, len(nums)):
             temp = nums[i]
