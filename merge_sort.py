@@ -4,8 +4,8 @@ def merge_sort(nums: list[int]):
 
         # Divide array into two halves
         mid = n // 2
-        left = nums[0:mid]
-        right = nums[mid:n]
+        left = nums[:mid]
+        right = nums[mid:]
 
         # Recursively sort two halves
         merge_sort(left)
