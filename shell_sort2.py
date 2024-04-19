@@ -6,9 +6,8 @@ def shell_sort2(nums: list[int]):
     while 2**k < len(nums):
         gaps.append(2**k + 1)
         k += 1
-    gaps.reverse()
     
-    for gap in gaps:
+    for gap in reversed(gaps):
         # Insertion Sort with gaps
         for i in range(gap, len(nums)):
             temp = nums[i]
