@@ -8,7 +8,7 @@ from hybrid_sort1 import hybrid_sort1
 from hybrid_sort2 import hybrid_sort2
 from hybrid_sort3 import hybrid_sort3
 
-import math, os, sys, time, random
+import csv, math, os, sys, time, random
 
 # Set seed for reproducibility
 random.seed(123)
@@ -96,6 +96,17 @@ def reverseBenchmark(sortingAlgorithm, inputSize, numIterations):
 
     return totalCPUTime / numIterations
 
+# Saves runtime data to appropriate .csv file
+def saveData(algorithm, data):
+    filename = algorithm + ".csv"   # Initialize filename
+    mode = "w" if not os.path.exists(filename) else "a"
+    
+    with open(filename, mode, newline="") as file:
+        writer = csv.writer(file)
+        if mode == "w":
+            writer.writerow(["size", "time", "permutation"])
+        writer.writerows(data)
+
 if __name__ == "__main__":
     
     # Program usage error handling
@@ -125,4 +136,10 @@ if __name__ == "__main__":
     averageAlmostRuntime = almostBenchmark(sortingAlgorithm, inputSize, numIterations)
     averageReverseRuntime = reverseBenchmark(sortingAlgorithm, inputSize, numIterations)
 
-    print(f"Uniform: {averageUniformRuntime}\nAlmost: {averageAlmostRuntime}\nReverse: {averageReverseRuntime}")
+    # Store Data in CSV file
+    data = [
+        [inputSize, averageUniformRuntime, "uniform"],
+        [inputSize, averageAlmostRuntime, "almost"],
+        [inputSize, averageReverseRuntime, "reverse"]
+    ]
+    saveData(sortingAlgorithm, data)
