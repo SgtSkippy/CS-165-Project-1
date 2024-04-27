@@ -8,7 +8,7 @@ from hybrid_sort1 import hybrid_sort1
 from hybrid_sort2 import hybrid_sort2
 from hybrid_sort3 import hybrid_sort3
 
-import os, sys, time, random
+import math, os, sys, time, random
 
 # Set seed for reproducibility
 random.seed(123)
@@ -27,48 +27,74 @@ nameToFunc = {
 }
 
 # Generates a uniformly distributed permutation
-def generateUniformArray(size):
+def generateUniformArray(n):
 
     # Fisher-Yates Shuffle
-    permutation = list(range(1, size + 1))  # Initalize sequence
-    for i in range(size - 1, 0, -1):
+    permutation = list(range(1, n + 1))  # Initalize sequence
+    for i in range(n - 1, 0, -1):
         j = random.randint(0, i)
         permutation[i], permutation[j] = permutation[j], permutation[i]     # Swap X[i] and X[j]
     
     return permutation
 
 # Generates an almost sorted permutation
-def generateAlmostArray(size):
-    permutation = list(range(1, size + 1))  # Initialize sequence
-    numSwaps = int(2 * (size.bit_length()))
+def generateAlmostArray(n):
+    permutation = list(range(1, n + 1))  # Initialize sequence
+    numSwaps = int(2 * math.log2(n))
     for _ in range(numSwaps):
-        i = random.randint(0, size - 1)
-        j = random.randint(0, size - 1)
+        i = random.randint(0, n - 1)
+        j = random.randint(0, n - 1)
         while i == j:   # Prevents i and j being the same number
-            j = random.randint(0, size - 1)
+            j = random.randint(0, n - 1)
         permutation[i], permutation[j] = permutation[j], permutation[i]
     
     return permutation
 
 # Generates a reverse sorted permutation
-def generateReverseArray(size):
-    permutation = list(range(1, size + 1))  # Initialize sequence
-
-    return permutation.reverse()
+def generateReverseArray(n):
+    permutation = list(range(1, n + 1))  # Initialize sequence
+    permutation.reverse()
+    return permutation
 
 # Uniform Permutation Benchmark
 def uniformBenchmark(sortingAlgorithm, inputSize, numIterations):
-    totalTimeElapsed = 0
+    totalCPUTime = 0
 
-    return totalTimeElapsed / numIterations
+    # Generate array of size n and run sort for i iterations
+    for _ in range(numIterations):
+        array = generateUniformArray(inputSize)
+        startCPUTime = time.process_time_ns()
+        nameToFunc[sortingAlgorithm](array)
+        endCPUTime = time.process_time_ns()
+        totalCPUTime += endCPUTime - startCPUTime
+
+    return totalCPUTime / numIterations
 
 # Almost-sorted Permutation Benchmark
 def almostBenchmark(sortingAlgorithm, inputSize, numIterations):
-    pass
+    totalCPUTime = 0
+
+    # Generate array of size n and run sort for i iterations
+    for _ in range(numIterations):
+        array = generateAlmostArray(inputSize)
+        startCPUTime = time.process_time_ns()
+        nameToFunc[sortingAlgorithm](array)
+        endCPUTime = time.process_time_ns()
+        totalCPUTime += endCPUTime - startCPUTime
+
+    return totalCPUTime / numIterations
 
 # Reverse Permutation Benchmark
 def reverseBenchmark(sortingAlgorithm, inputSize, numIterations):
-    pass
+    totalCPUTime = 0
+    for _ in range(numIterations):
+        array = generateReverseArray(inputSize)
+        startCPUTime = time.process_time_ns()
+        nameToFunc[sortingAlgorithm](array)
+        endCPUTime = time.process_time_ns()
+        totalCPUTime += endCPUTime - startCPUTime
+
+    return totalCPUTime / numIterations
 
 if __name__ == "__main__":
     
@@ -96,3 +122,7 @@ if __name__ == "__main__":
 
     # Benchmarking
     averageUniformRuntime = uniformBenchmark(sortingAlgorithm, inputSize, numIterations)
+    averageAlmostRuntime = almostBenchmark(sortingAlgorithm, inputSize, numIterations)
+    averageReverseRuntime = reverseBenchmark(sortingAlgorithm, inputSize, numIterations)
+
+    print(f"Uniform: {averageUniformRuntime}\nAlmost: {averageAlmostRuntime}\nReverse: {averageReverseRuntime}")
